@@ -1,9 +1,12 @@
 package eei6369.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import eei6369.dto.AuthResponse;
+import eei6369.dto.SigninRequest;
 import eei6369.dto.SignupRequest;
 import eei6369.dto.UserResponse;
 import eei6369.exception.EmailAlreadyExistsException;
+import eei6369.exception.InvalidCredentialsException;
 import eei6369.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,5 +75,49 @@ public class AuthControllerTest {
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.error").value("Conflict"))
                 .andExpect(jsonPath("$.message").value("A user with email 'existing@example.com' already exists"));
+    }
+
+    @Test
+    public void signinSuccessReturnsOk() throws Exception {
+        SigninRequest request = new SigninRequest("user@example.com", "securePassword123");
+        AuthResponse response = new AuthResponse(1L, "user@example.com", "Authentication successful");
+
+        when(authService.signin(any(SigninRequest.class))).thenReturn(response);
+
+        mockMvc.perform(post("/api/auth/signin")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(1L))
+                .andExpect(jsonPath("$.email").value("user@example.com"))
+                .andExpect(jsonPath("$.message").value("Authentication successful"));
+    }
+
+    @Test
+    public void signinInvalidCredentialsReturnsUnauthorized() throws Exception {
+        SigninRequest request = new SigninRequest("user@example.com", "wrongPassword");
+
+        when(authService.signin(any(SigninRequest.class)))
+                .thenThrow(new InvalidCredentialsException("Invalid email or password"));
+
+        mockMvc.perform(post("/api/auth/signin")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+    }
+
+    @Test
+    public void signinValidationFailureReturnsBadRequest() throws Exception {
+        SigninRequest invalidRequest = new SigninRequest("not-an-email", "");
+
+        mockMvc.perform(post("/api/auth/signin")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.email").exists())
+                .andExpect(jsonPath("$.validationErrors.password").exists());
     }
 }

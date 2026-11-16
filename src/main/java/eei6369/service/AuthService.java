@@ -1,8 +1,11 @@
 package eei6369.service;
 
+import eei6369.dto.AuthResponse;
+import eei6369.dto.SigninRequest;
 import eei6369.dto.SignupRequest;
 import eei6369.dto.UserResponse;
 import eei6369.exception.EmailAlreadyExistsException;
+import eei6369.exception.InvalidCredentialsException;
 import eei6369.model.User;
 import eei6369.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -32,5 +35,17 @@ public class AuthService {
         User savedUser = userRepository.save(user);
 
         return new UserResponse(savedUser.getId(), savedUser.getEmail(), savedUser.getCreatedAt());
+    }
+
+    @Transactional(readOnly = true)
+    public AuthResponse signin(SigninRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+
+        return new AuthResponse(user.getId(), user.getEmail(), "Authentication successful");
     }
 }

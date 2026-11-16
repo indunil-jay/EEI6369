@@ -1,5 +1,7 @@
 package eei6369.controller;
 
+import eei6369.dto.AuthResponse;
+import eei6369.dto.SigninRequest;
 import eei6369.dto.SignupRequest;
 import eei6369.dto.UserResponse;
 import eei6369.service.AuthService;
@@ -25,5 +27,11 @@ public class AuthController {
     public ResponseEntity<UserResponse> signup(@Valid @RequestBody SignupRequest request) {
         UserResponse response = authService.signup(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/signin")
+    public ResponseEntity<AuthResponse> signin(@Valid @RequestBody SigninRequest request) {
+        AuthResponse response = authService.signin(request);
+        return ResponseEntity.ok(response);
     }
 }
