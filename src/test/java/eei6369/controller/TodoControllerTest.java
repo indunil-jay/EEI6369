@@ -3,6 +3,7 @@ package eei6369.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eei6369.dto.CreateTodoRequest;
 import eei6369.dto.TodoResponse;
+import eei6369.dto.UpdateTodoRequest;
 import eei6369.exception.ResourceNotFoundException;
 import eei6369.service.TodoService;
 import org.junit.jupiter.api.Test;
@@ -16,9 +17,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TodoController.class)
@@ -148,5 +151,55 @@ public class TodoControllerTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.error").value("Not Found"))
                 .andExpect(jsonPath("$.message").value("Todo not found with id: 999"));
+    }
+
+    @Test
+    public void updateTodoSuccessReturnsOk() throws Exception {
+        UpdateTodoRequest request = new UpdateTodoRequest("Updated Title", "Updated Description", true);
+        TodoResponse response = new TodoResponse(
+                1L,
+                "Updated Title",
+                "Updated Description",
+                true,
+                1L,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        when(todoService.updateTodo(eq(1L), any(UpdateTodoRequest.class))).thenReturn(response);
+
+        mockMvc.perform(put("/api/todos/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.title").value("Updated Title"))
+                .andExpect(jsonPath("$.completed").value(true));
+    }
+
+    @Test
+    public void updateTodoNotFoundReturns404() throws Exception {
+        UpdateTodoRequest request = new UpdateTodoRequest("Title", "Description", true);
+
+        when(todoService.updateTodo(eq(999L), any(UpdateTodoRequest.class)))
+                .thenThrow(new ResourceNotFoundException("Todo not found with id: 999"));
+
+        mockMvc.perform(put("/api/todos/999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Todo not found with id: 999"));
+    }
+
+    @Test
+    public void updateTodoValidationFailureReturnsBadRequest() throws Exception {
+        UpdateTodoRequest invalidRequest = new UpdateTodoRequest("", "Description", true);
+
+        mockMvc.perform(put("/api/todos/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.title").exists());
     }
 }

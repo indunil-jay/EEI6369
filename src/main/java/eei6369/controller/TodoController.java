@@ -2,6 +2,7 @@ package eei6369.controller;
 
 import eei6369.dto.CreateTodoRequest;
 import eei6369.dto.TodoResponse;
+import eei6369.dto.UpdateTodoRequest;
 import eei6369.service.TodoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,15 @@ public class TodoController {
     @GetMapping("/{id}")
     public ResponseEntity<TodoResponse> getTodoById(@PathVariable Long id) {
         TodoResponse response = todoService.getTodoById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TodoResponse> updateTodo(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateTodoRequest request
+    ) {
+        TodoResponse response = todoService.updateTodo(id, request);
         return ResponseEntity.ok(response);
     }
 }

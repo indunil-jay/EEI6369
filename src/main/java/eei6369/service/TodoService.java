@@ -2,6 +2,7 @@ package eei6369.service;
 
 import eei6369.dto.CreateTodoRequest;
 import eei6369.dto.TodoResponse;
+import eei6369.dto.UpdateTodoRequest;
 import eei6369.exception.ResourceNotFoundException;
 import eei6369.model.Todo;
 import eei6369.model.User;
@@ -61,6 +62,21 @@ public class TodoService {
         return todoRepository.findById(id)
                 .map(this::mapToResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Todo not found with id: " + id));
+    }
+
+    @Transactional
+    public TodoResponse updateTodo(Long id, UpdateTodoRequest request) {
+        Todo todo = todoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found with id: " + id));
+
+        todo.setTitle(request.getTitle());
+        todo.setDescription(request.getDescription());
+        if (request.getCompleted() != null) {
+            todo.setCompleted(request.getCompleted());
+        }
+
+        Todo updatedTodo = todoRepository.save(todo);
+        return mapToResponse(updatedTodo);
     }
 
     private TodoResponse mapToResponse(Todo todo) {
