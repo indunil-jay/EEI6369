@@ -11,5 +11,7 @@ public interface TodoRepository extends JpaRepository<Todo, Long> {
 
     List<Todo> findByUserId(Long userId);
 
+    List<Todo> findByCompleted(boolean completed);
+
     List<Todo> findByUserIdAndCompleted(Long userId, boolean completed);
 }

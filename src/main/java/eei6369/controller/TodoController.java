@@ -23,4 +23,13 @@ public class TodoController {
         TodoResponse response = todoService.createTodo(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @GetMapping
+    public ResponseEntity<java.util.List<TodoResponse>> getTodos(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Boolean completed
+    ) {
+        java.util.List<TodoResponse> response = todoService.getTodos(userId, completed);
+        return ResponseEntity.ok(response);
+    }
 }

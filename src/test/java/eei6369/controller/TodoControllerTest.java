@@ -13,9 +13,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -83,5 +85,33 @@ public class TodoControllerTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.error").value("Not Found"))
                 .andExpect(jsonPath("$.message").value("User not found with id: 999"));
+    }
+
+    @Test
+    public void getAllTodosReturnsList() throws Exception {
+        TodoResponse todo1 = new TodoResponse(1L, "Task 1", "Desc 1", false, 1L, LocalDateTime.now(), LocalDateTime.now());
+        TodoResponse todo2 = new TodoResponse(2L, "Task 2", "Desc 2", true, 1L, LocalDateTime.now(), LocalDateTime.now());
+
+        when(todoService.getTodos(null, null)).thenReturn(List.of(todo1, todo2));
+
+        mockMvc.perform(get("/api/todos")
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").value("Task 1"))
+                .andExpect(jsonPath("$[1].title").value("Task 2"));
+    }
+
+    @Test
+    public void getTodosFilteredByUserIdReturnsFilteredList() throws Exception {
+        TodoResponse todo1 = new TodoResponse(1L, "Task 1", "Desc 1", false, 1L, LocalDateTime.now(), LocalDateTime.now());
+
+        when(todoService.getTodos(1L, null)).thenReturn(List.of(todo1));
+
+        mockMvc.perform(get("/api/todos?userId=1")
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].userId").value(1L));
     }
 }

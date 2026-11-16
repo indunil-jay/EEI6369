@@ -37,6 +37,25 @@ public class TodoService {
         return mapToResponse(savedTodo);
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<TodoResponse> getTodos(Long userId, Boolean completed) {
+        java.util.List<Todo> todos;
+
+        if (userId != null && completed != null) {
+            todos = todoRepository.findByUserIdAndCompleted(userId, completed);
+        } else if (userId != null) {
+            todos = todoRepository.findByUserId(userId);
+        } else if (completed != null) {
+            todos = todoRepository.findByCompleted(completed);
+        } else {
+            todos = todoRepository.findAll();
+        }
+
+        return todos.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     private TodoResponse mapToResponse(Todo todo) {
         return new TodoResponse(
                 todo.getId(),
