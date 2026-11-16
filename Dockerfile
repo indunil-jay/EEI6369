@@ -11,7 +11,7 @@ RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 
 # Copy application source and build jar
 COPY src src
-RUN ./mvnw clean package -DskipTests -B
+RUN ./mvnw clean package -B
 
 # Runtime stage
 FROM eclipse-temurin:17-jre-alpine
