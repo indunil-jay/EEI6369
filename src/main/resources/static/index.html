@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EEI6369 - Todo & Auth Application</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      background-color: #dcfce7;
+      color: var(--success);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: #eef2ff;
+    }
+
+    /* Forms */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px #e0e7ff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button.btn {
+      padding: 0.65rem 1.25rem;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: background 0.2s;
+    }
+
+    button.btn:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    button.btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    button.btn-danger:hover {
+      background: #fecaca;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    /* Session Banner */
+    .session-banner {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .session-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+
+    /* Todo Filter Controls */
+    .todo-filters {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Todo Items */
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+      transition: all 0.2s;
+    }
+
+    .todo-item:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    .todo-item.completed {
+      background: #f8fafc;
+      opacity: 0.75;
+    }
+
+    .todo-item input[type="checkbox"] {
+      margin-top: 0.3rem;
+      width: 1.15rem;
+      height: 1.15rem;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .todo-content {
+      flex: 1;
+    }
+
+    .todo-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .todo-item.completed .todo-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .todo-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .todo-meta {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 0.35rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📝 EEI6369 Todo App</h1>
+      <span class="badge" id="apiStatusBadge">API: Checking...</span>
+    </header>
+
+    <!-- Global Alert -->
+    <div id="globalAlert" class="alert"></div>
+
+    <!-- AUTH SECTION -->
+    <section id="authSection" class="card">
+      <div class="tabs">
+        <button id="tabSignin" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+        <button id="tabSignup" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signinForm" onsubmit="handleSignin(event)">
+        <div class="form-group">
+          <label for="signinEmail">Email Address</label>
+          <input type="email" id="signinEmail" required placeholder="user@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="signinPassword">Password</label>
+          <input type="password" id="signinPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Sign In</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" required placeholder="user@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password (min 6 characters)</label>
+          <input type="password" id="signupPassword" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Create Account</button>
+      </form>
+    </section>
+
+    <!-- LOGGED IN SESSION BANNER -->
+    <div id="sessionBanner" class="session-banner hidden">
+      <div class="session-info">
+        <span>👤</span>
+        <span>Signed in as: <strong id="userEmailSpan"></strong> (User ID: <span id="userIdSpan"></span>)</span>
+      </div>
+      <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="handleLogout()">Sign Out</button>
+    </div>
+
+    <!-- TODOS SECTION -->
+    <section id="todoSection" class="card hidden">
+      <div class="card-title">
+        <span>Create New Todo</span>
+      </div>
+      <form id="createTodoForm" onsubmit="handleCreateTodo(event)" style="margin-bottom: 1.5rem;">
+        <div class="form-group">
+          <label for="todoTitle">Title *</label>
+          <input type="text" id="todoTitle" required placeholder="What needs to be done?" />
+        </div>
+        <div class="form-group">
+          <label for="todoDescription">Description</label>
+          <textarea id="todoDescription" placeholder="Optional details, notes, or links"></textarea>
+        </div>
+        <button type="submit" class="btn">Add Todo</button>
+      </form>
+
+      <div class="card-title" style="margin-top: 1rem;">
+        <span>My Todos</span>
+        <div class="todo-filters">
+          <button class="filter-btn active" id="filterAll" onclick="setFilter('all')">All</button>
+          <button class="filter-btn" id="filterActive" onclick="setFilter('active')">Active</button>
+          <button class="filter-btn" id="filterCompleted" onclick="setFilter('completed')">Completed</button>
+        </div>
+      </div>
+
+      <div id="todoList" class="todo-list">
+        <div class="empty-state">Loading your tasks...</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // State
+    let currentUser = null;
+    let currentFilter = 'all'; // 'all' | 'active' | 'completed'
+    let todos = [];
+
+    // Check API Health on load
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        if (res.ok) {
+          const data = await res.json();
+          const badge = document.getElementById('apiStatusBadge');
+          badge.textContent = `API: ${data.status || 'UP'}`;
+          badge.style.backgroundColor = '#dcfce7';
+          badge.style.color = '#15803d';
+        }
+      } catch (err) {
+        const badge = document.getElementById('apiStatusBadge');
+        badge.textContent = 'API: Offline';
+        badge.style.backgroundColor = '#fee2e2';
+        badge.style.color = '#b91c1c';
+      }
+    }
+
+    // Tab Switcher
+    function switchAuthTab(tab) {
+      const tabSignin = document.getElementById('tabSignin');
+      const tabSignup = document.getElementById('tabSignup');
+      const formSignin = document.getElementById('signinForm');
+      const formSignup = document.getElementById('signupForm');
+
+      if (tab === 'signin') {
+        tabSignin.classList.add('active');
+        tabSignup.classList.remove('active');
+        formSignin.classList.remove('hidden');
+        formSignup.classList.add('hidden');
+      } else {
+        tabSignup.classList.add('active');
+        tabSignin.classList.remove('active');
+        formSignup.classList.remove('hidden');
+        formSignin.classList.add('hidden');
+      }
+      clearAlert();
+    }
+
+    // Alerts
+    function showAlert(message, type = 'success') {
+      const alert = document.getElementById('globalAlert');
+      alert.textContent = message;
+      alert.className = `alert alert-${type}`;
+      alert.style.display = 'block';
+    }
+
+    function clearAlert() {
+      const alert = document.getElementById('globalAlert');
+      alert.style.display = 'none';
+      alert.textContent = '';
+    }
+
+    // Auth: Sign Up
+    async function handleSignup(e) {
+      e.preventDefault();
+      clearAlert();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const errorMsg = data.message || (data.validationErrors ? Object.values(data.validationErrors).join(', ') : 'Sign up failed');
+          showAlert(errorMsg, 'error');
+          return;
+        }
+
+        showAlert('Account created successfully! Automatically signing you in...', 'success');
+        // Auto sign-in
+        setUserSession({ id: data.id, email: data.email });
+      } catch (err) {
+        showAlert('Network error. Is the server running?', 'error');
+      }
+    }
+
+    // Auth: Sign In
+    async function handleSignin(e) {
+      e.preventDefault();
+      clearAlert();
+      const email = document.getElementById('signinEmail').value.trim();
+      const password = document.getElementById('signinPassword').value;
+
+      try {
+        const res = await fetch('/api/auth/signin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const errorMsg = data.message || 'Invalid email or password';
+          showAlert(errorMsg, 'error');
+          return;
+        }
+
+        setUserSession({ id: data.userId, email: data.email });
+        showAlert('Welcome back! Signed in successfully.', 'success');
+      } catch (err) {
+        showAlert('Network error. Is the server running?', 'error');
+      }
+    }
+
+    // Session Management
+    function setUserSession(user) {
+      currentUser = user;
+      sessionStorage.setItem('eei6369_user', JSON.stringify(user));
+
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('sessionBanner').classList.remove('hidden');
+      document.getElementById('todoSection').classList.remove('hidden');
+
+      document.getElementById('userEmailSpan').textContent = user.email;
+      document.getElementById('userIdSpan').textContent = user.id;
+
+      loadTodos();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      sessionStorage.removeItem('eei6369_user');
+
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('sessionBanner').classList.add('hidden');
+      document.getElementById('todoSection').classList.add('hidden');
+
+      todos = [];
+      clearAlert();
+      showAlert('You have been signed out.', 'success');
+    }
+
+    // Todos: Load
+    async function loadTodos() {
+      if (!currentUser) return;
+
+      try {
+        let url = `/api/todos?userId=${currentUser.id}`;
+        if (currentFilter === 'active') url += '&completed=false';
+        if (currentFilter === 'completed') url += '&completed=true';
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Failed to load todos');
+
+        todos = await res.json();
+        renderTodos();
+      } catch (err) {
+        showAlert('Could not load todos.', 'error');
+      }
+    }
+
+    // Todos: Render
+    function renderTodos() {
+      const container = document.getElementById('todoList');
+      if (todos.length === 0) {
+        container.innerHTML = '<div class="empty-state">No todos found. Add a task above to get started!</div>';
+        return;
+      }
+
+      container.innerHTML = todos.map(todo => {
+        const dateStr = todo.createdAt ? new Date(todo.createdAt).toLocaleString() : '';
+        return `
+          <div class="todo-item ${todo.completed ? 'completed' : ''}" id="todo-${todo.id}">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${todo.id}, this.checked)" />
+            <div class="todo-content">
+              <div class="todo-title">${escapeHtml(todo.title)}</div>
+              ${todo.description ? `<div class="todo-desc">${escapeHtml(todo.description)}</div>` : ''}
+              <div class="todo-meta">Created: ${dateStr}</div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteTodo(${todo.id})">Delete</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Todos: Create
+    async function handleCreateTodo(e) {
+      e.preventDefault();
+      clearAlert();
+
+      const title = document.getElementById('todoTitle').value.trim();
+      const description = document.getElementById('todoDescription').value.trim();
+
+      try {
+        const res = await fetch('/api/todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title,
+            description,
+            userId: currentUser.id
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const errorMsg = data.message || (data.validationErrors ? Object.values(data.validationErrors).join(', ') : 'Failed to create todo');
+          showAlert(errorMsg, 'error');
+          return;
+        }
+
+        document.getElementById('createTodoForm').reset();
+        showAlert(`Created todo: "${data.title}"`, 'success');
+        loadTodos();
+      } catch (err) {
+        showAlert('Network error creating todo.', 'error');
+      }
+    }
+
+    // Todos: Toggle Completed
+    async function toggleTodo(id, completed) {
+      const todo = todos.find(t => t.id === id);
+      if (!todo) return;
+
+      try {
+        const res = await fetch(`/api/todos/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: todo.title,
+            description: todo.description,
+            completed: completed
+          })
+        });
+
+        if (!res.ok) throw new Error('Failed to update todo');
+        loadTodos();
+      } catch (err) {
+        showAlert('Failed to update todo status.', 'error');
+      }
+    }
+
+    // Todos: Delete
+    async function deleteTodo(id) {
+      if (!confirm('Are you sure you want to delete this todo?')) return;
+
+      try {
+        const res = await fetch(`/api/todos/${id}`, {
+          method: 'DELETE'
+        });
+
+        if (res.status === 204 || res.ok) {
+          showAlert('Todo deleted successfully.', 'success');
+          loadTodos();
+        } else {
+          showAlert('Failed to delete todo.', 'error');
+        }
+      } catch (err) {
+        showAlert('Network error deleting todo.', 'error');
+      }
+    }
+
+    // Filter Switcher
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.getElementById('filterAll').classList.toggle('active', filter === 'all');
+      document.getElementById('filterActive').classList.toggle('active', filter === 'active');
+      document.getElementById('filterCompleted').classList.toggle('active', filter === 'completed');
+      loadTodos();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      checkHealth();
+
+      const savedUser = sessionStorage.getItem('eei6369_user');
+      if (savedUser) {
+        try {
+          setUserSession(JSON.parse(savedUser));
+        } catch (e) {
+          sessionStorage.removeItem('eei6369_user');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
