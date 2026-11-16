@@ -56,6 +56,13 @@ public class TodoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public TodoResponse getTodoById(Long id) {
+        return todoRepository.findById(id)
+                .map(this::mapToResponse)
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found with id: " + id));
+    }
+
     private TodoResponse mapToResponse(Todo todo) {
         return new TodoResponse(
                 todo.getId(),

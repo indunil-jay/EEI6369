@@ -32,4 +32,10 @@ public class TodoController {
         java.util.List<TodoResponse> response = todoService.getTodos(userId, completed);
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TodoResponse> getTodoById(@PathVariable Long id) {
+        TodoResponse response = todoService.getTodoById(id);
+        return ResponseEntity.ok(response);
+    }
 }

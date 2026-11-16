@@ -114,4 +114,39 @@ public class TodoControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].userId").value(1L));
     }
+
+    @Test
+    public void getTodoByIdSuccessReturnsOk() throws Exception {
+        TodoResponse response = new TodoResponse(
+                1L,
+                "Buy groceries",
+                "Milk, Bread, Butter",
+                false,
+                1L,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+
+        when(todoService.getTodoById(1L)).thenReturn(response);
+
+        mockMvc.perform(get("/api/todos/1")
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.title").value("Buy groceries"))
+                .andExpect(jsonPath("$.userId").value(1L));
+    }
+
+    @Test
+    public void getTodoByIdNotFoundReturns404() throws Exception {
+        when(todoService.getTodoById(999L))
+                .thenThrow(new ResourceNotFoundException("Todo not found with id: 999"));
+
+        mockMvc.perform(get("/api/todos/999")
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Todo not found with id: 999"));
+    }
 }
