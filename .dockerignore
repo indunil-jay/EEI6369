@@ -1,0 +1,8 @@
+target/
+.git/
+.mvn/wrapper/maven-wrapper.jar
+.superpowers/
+docs/
+*.md
+.gitignore
+.dockerignore
