@@ -1,0 +1,60 @@
+### ===================================================================
+### EEI6369 Auth API Requests (User Signup & User Signin)
+### Compatible with VS Code REST Client / IntelliJ HTTP Client
+### ===================================================================
+
+@baseUrl = http://localhost:8080
+
+### 1. User Signup - Success (HTTP 201 Created)
+POST {{baseUrl}}/api/auth/signup
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123!"
+}
+
+### 2. User Signup - Duplicate Email (HTTP 409 Conflict)
+POST {{baseUrl}}/api/auth/signup
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123!"
+}
+
+### 3. User Signup - Validation Failure (HTTP 400 Bad Request)
+POST {{baseUrl}}/api/auth/signup
+Content-Type: application/json
+
+{
+  "email": "invalid-email-format",
+  "password": "123"
+}
+
+### 4. User Signin - Success (HTTP 200 OK)
+POST {{baseUrl}}/api/auth/signin
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123!"
+}
+
+### 5. User Signin - Incorrect Password (HTTP 401 Unauthorized)
+POST {{baseUrl}}/api/auth/signin
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "WrongPassword999!"
+}
+
+### 6. User Signin - Non-existent User (HTTP 401 Unauthorized)
+POST {{baseUrl}}/api/auth/signin
+Content-Type: application/json
+
+{
+  "email": "nonexistent@example.com",
+  "password": "Password123!"
+}

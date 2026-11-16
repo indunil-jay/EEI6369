@@ -1,0 +1,98 @@
+### ===================================================================
+### EEI6369 Todos API Requests (CRUD & Filtering Operations)
+### Compatible with VS Code REST Client / IntelliJ HTTP Client
+### ===================================================================
+
+@baseUrl = http://localhost:8080
+@todoId = 1
+@userId = 1
+
+### 1. Create Todo - Success (HTTP 201 Created)
+POST {{baseUrl}}/api/todos
+Content-Type: application/json
+
+{
+  "title": "Complete EEI6369 Assignment",
+  "description": "Scaffold REST API, Dockerize with PostgreSQL, and add automated tests",
+  "userId": {{userId}}
+}
+
+### 2. Create Todo - Validation Failure: Missing Title (HTTP 400 Bad Request)
+POST {{baseUrl}}/api/todos
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Title cannot be blank",
+  "userId": {{userId}}
+}
+
+### 3. Create Todo - User Not Found (HTTP 404 Not Found)
+POST {{baseUrl}}/api/todos
+Content-Type: application/json
+
+{
+  "title": "Orphaned Task",
+  "description": "User id does not exist",
+  "userId": 9999
+}
+
+### 4. Get All Todos (HTTP 200 OK)
+GET {{baseUrl}}/api/todos
+Accept: application/json
+
+### 5. Get Todos Filtered by User ID (HTTP 200 OK)
+GET {{baseUrl}}/api/todos?userId={{userId}}
+Accept: application/json
+
+### 6. Get Todos Filtered by Completed Status: false (HTTP 200 OK)
+GET {{baseUrl}}/api/todos?completed=false
+Accept: application/json
+
+### 7. Get Todos Filtered by User ID and Completed Status (HTTP 200 OK)
+GET {{baseUrl}}/api/todos?userId={{userId}}&completed=false
+Accept: application/json
+
+### 8. Get Todo by ID - Success (HTTP 200 OK)
+GET {{baseUrl}}/api/todos/{{todoId}}
+Accept: application/json
+
+### 9. Get Todo by ID - Not Found (HTTP 404 Not Found)
+GET {{baseUrl}}/api/todos/9999
+Accept: application/json
+
+### 10. Update Todo - Success (HTTP 200 OK)
+PUT {{baseUrl}}/api/todos/{{todoId}}
+Content-Type: application/json
+
+{
+  "title": "Complete EEI6369 Assignment (Submitted)",
+  "description": "All steps verified, tested, and containerized",
+  "completed": true
+}
+
+### 11. Update Todo - Validation Failure: Blank Title (HTTP 400 Bad Request)
+PUT {{baseUrl}}/api/todos/{{todoId}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Blank title is not allowed",
+  "completed": true
+}
+
+### 12. Update Todo - Not Found (HTTP 404 Not Found)
+PUT {{baseUrl}}/api/todos/9999
+Content-Type: application/json
+
+{
+  "title": "Non-existent Todo",
+  "description": "Update attempt on missing entity",
+  "completed": true
+}
+
+### 13. Delete Todo - Success (HTTP 204 No Content)
+DELETE {{baseUrl}}/api/todos/{{todoId}}
+
+### 14. Delete Todo - Not Found (HTTP 404 Not Found)
+DELETE {{baseUrl}}/api/todos/9999
