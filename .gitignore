@@ -28,8 +28,9 @@ target/
 ### VS Code ###
 .vscode/
 
-### Internal Tooling ###
+### Internal Tooling & Documentation ###
 .superpowers/
+docs/
 
 ### Operating System ###
 .DS_Store
