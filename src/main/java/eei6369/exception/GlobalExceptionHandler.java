@@ -1,6 +1,6 @@
-package com.example.eei6369.exception;
+package eei6369.exception;
 
-import com.example.eei6369.dto.ErrorResponse;
+import eei6369.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;

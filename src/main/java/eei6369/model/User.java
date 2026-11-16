@@ -1,4 +1,4 @@
-package com.example.eei6369.entity;
+package eei6369.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

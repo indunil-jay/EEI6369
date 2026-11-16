@@ -1,4 +1,4 @@
-package com.example.eei6369.dto;
+package eei6369.dto;
 
 import java.time.LocalDateTime;
 

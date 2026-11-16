@@ -1,4 +1,4 @@
-package com.example.eei6369;
+package eei6369;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

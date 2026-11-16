@@ -1,8 +1,8 @@
-package com.example.eei6369.controller;
+package eei6369.controller;
 
-import com.example.eei6369.dto.SignupRequest;
-import com.example.eei6369.dto.UserResponse;
-import com.example.eei6369.service.AuthService;
+import eei6369.dto.SignupRequest;
+import eei6369.dto.UserResponse;
+import eei6369.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

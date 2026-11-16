@@ -1,4 +1,4 @@
-package com.example.eei6369.controller;
+package eei6369.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

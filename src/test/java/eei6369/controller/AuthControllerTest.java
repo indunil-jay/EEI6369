@@ -1,10 +1,10 @@
-package com.example.eei6369.controller;
+package eei6369.controller;
 
-import com.example.eei6369.dto.SignupRequest;
-import com.example.eei6369.dto.UserResponse;
-import com.example.eei6369.exception.EmailAlreadyExistsException;
-import com.example.eei6369.service.AuthService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import eei6369.dto.SignupRequest;
+import eei6369.dto.UserResponse;
+import eei6369.exception.EmailAlreadyExistsException;
+import eei6369.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

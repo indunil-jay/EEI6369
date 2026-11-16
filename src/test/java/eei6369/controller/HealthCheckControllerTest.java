@@ -1,4 +1,4 @@
-package com.example.eei6369.controller;
+package eei6369.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

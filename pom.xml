@@ -8,7 +8,7 @@
 		<version>3.4.2</version>
 		<relativePath/>
 	</parent>
-	<groupId>com.example</groupId>
+	<groupId>eei6369</groupId>
 	<artifactId>eei6369</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>eei6369</name>

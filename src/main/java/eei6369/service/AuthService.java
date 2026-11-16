@@ -1,10 +1,10 @@
-package com.example.eei6369.service;
+package eei6369.service;
 
-import com.example.eei6369.dto.SignupRequest;
-import com.example.eei6369.dto.UserResponse;
-import com.example.eei6369.entity.User;
-import com.example.eei6369.exception.EmailAlreadyExistsException;
-import com.example.eei6369.repository.UserRepository;
+import eei6369.dto.SignupRequest;
+import eei6369.dto.UserResponse;
+import eei6369.exception.EmailAlreadyExistsException;
+import eei6369.model.User;
+import eei6369.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

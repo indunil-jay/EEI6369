@@ -1,4 +1,4 @@
-package com.example.eei6369;
+package eei6369;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

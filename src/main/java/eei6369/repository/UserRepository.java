@@ -1,6 +1,6 @@
-package com.example.eei6369.repository;
+package eei6369.repository;
 
-import com.example.eei6369.entity.User;
+import eei6369.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
