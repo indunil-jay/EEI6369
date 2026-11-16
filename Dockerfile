@@ -17,6 +17,9 @@ RUN ./mvnw clean package -B
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
+# Copy required CA certificate bundle from builder into runtime image
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+
 # Run as non-root user for security
 RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
