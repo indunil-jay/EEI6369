@@ -1,0 +1,51 @@
+package eei6369.service;
+
+import eei6369.dto.CreateTodoRequest;
+import eei6369.dto.TodoResponse;
+import eei6369.exception.ResourceNotFoundException;
+import eei6369.model.Todo;
+import eei6369.model.User;
+import eei6369.repository.TodoRepository;
+import eei6369.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class TodoService {
+
+    private final TodoRepository todoRepository;
+    private final UserRepository userRepository;
+
+    public TodoService(TodoRepository todoRepository, UserRepository userRepository) {
+        this.todoRepository = todoRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional
+    public TodoResponse createTodo(CreateTodoRequest request) {
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.getUserId()));
+
+        Todo todo = new Todo(
+                request.getTitle(),
+                request.getDescription(),
+                false,
+                user
+        );
+
+        Todo savedTodo = todoRepository.save(todo);
+        return mapToResponse(savedTodo);
+    }
+
+    private TodoResponse mapToResponse(Todo todo) {
+        return new TodoResponse(
+                todo.getId(),
+                todo.getTitle(),
+                todo.getDescription(),
+                todo.isCompleted(),
+                todo.getUser().getId(),
+                todo.getCreatedAt(),
+                todo.getUpdatedAt()
+        );
+    }
+}
