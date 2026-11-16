@@ -79,6 +79,14 @@ public class TodoService {
         return mapToResponse(updatedTodo);
     }
 
+    @Transactional
+    public void deleteTodo(Long id) {
+        Todo todo = todoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found with id: " + id));
+
+        todoRepository.delete(todo);
+    }
+
     private TodoResponse mapToResponse(Todo todo) {
         return new TodoResponse(
                 todo.getId(),
