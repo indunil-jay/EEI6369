@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: eei6369
+  datasource:
+    # On EC2 these come from the environment (deploy/app.env); the defaults are for local use
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/eei6369_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: ${SHOW_SQL:false}
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      # Show which components are up without leaking connection details
+      show-components: always
+      show-details: never
+  health:
+    defaults:
+      enabled: false
+    db:
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

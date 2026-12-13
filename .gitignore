@@ -1,5 +1,4 @@
 target/
-!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -36,3 +35,9 @@ docs/
 .DS_Store
 Thumbs.db
 *.log
+
+### Secrets ###
+deploy/app.env
+*.pem
+.env
+.mvn/wrapper/maven-wrapper.jar
