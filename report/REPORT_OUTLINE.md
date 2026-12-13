@@ -21,9 +21,9 @@ Write it in Word or Google Docs in your own words, and export to PDF. Page count
 
 | Name | CIDR | AZ | Route table |
 |---|---|---|---|
-| eei6369-public-a | 10.0.1.0/24 | us-east-1a | public: local, 0.0.0.0/0 to IGW |
-| eei6369-db-a | 10.0.2.0/24 | us-east-1a | private: local only |
-| eei6369-db-b | 10.0.3.0/24 | us-east-1b | private: local only |
+| eei6369-public-a | 10.0.1.0/24 | ap-southeast-2a | public: local, 0.0.0.0/0 to IGW |
+| eei6369-db-a | 10.0.2.0/24 | ap-southeast-2a | private: local only |
+| eei6369-db-b | 10.0.3.0/24 | ap-southeast-2b | private: local only |
 
 **Security groups**
 

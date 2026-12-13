@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 TAG="${1:?Usage: bash deploy.sh <git-commit-sha> [region]}"
-REGION="${2:-us-east-1}"
+REGION="${2:-ap-southeast-2}"
 [ -f app.env ] || { echo "app.env is missing (copy app.env.example)"; exit 1; }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)

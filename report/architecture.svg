@@ -5,7 +5,7 @@
     </marker>
   </defs>
   <rect width="1200" height="760" fill="#ffffff"/>
-  <text x="600" y="30" text-anchor="middle" font-size="20" font-weight="bold">EEI6369 three-tier architecture on AWS (us-east-1)</text>
+  <text x="600" y="30" text-anchor="middle" font-size="20" font-weight="bold">EEI6369 three-tier architecture on AWS (ap-southeast-2)</text>
 
   <!-- Pipeline -->
   <g fill="#f3f0ff" stroke="#6b4fbb">
@@ -38,9 +38,9 @@
 
   <!-- AZs -->
   <rect x="230" y="170" width="520" height="545" fill="none" stroke="#777" stroke-dasharray="6 4"/>
-  <text x="245" y="190" fill="#555">Availability Zone us-east-1a</text>
+  <text x="245" y="190" fill="#555">Availability Zone ap-southeast-2a</text>
   <rect x="770" y="170" width="385" height="545" fill="none" stroke="#777" stroke-dasharray="6 4"/>
-  <text x="785" y="190" fill="#555">Availability Zone us-east-1b</text>
+  <text x="785" y="190" fill="#555">Availability Zone ap-southeast-2b</text>
 
   <!-- Public subnet -->
   <rect x="250" y="200" width="480" height="215" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>

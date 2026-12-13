@@ -23,6 +23,8 @@ management:
       # Show which components are up without leaking connection details
       show-components: always
       show-details: never
+      probes:
+        enabled: false
   health:
     defaults:
       enabled: false

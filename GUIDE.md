@@ -2,7 +2,7 @@
 
 Work through the parts in order. Each one ends with a **Check** and the screenshots to take for your report. Do not move on until the check passes.
 
-Region used everywhere: **us-east-1 (N. Virginia)**. If you pick another, change it in every command, in `AWS_REGION`, and in the two AZ names.
+Region used everywhere: **ap-southeast-2 (Sydney)**. If you pick another, change it in every command, in `AWS_REGION`, and in the two AZ names.
 
 ## What the assignment asks, and where it is done
 
@@ -72,14 +72,14 @@ git remote add origin https://github.com/<your-user>/eei6369.git
 1. Sign in at https://sonarcloud.io with GitHub, create an organization on the **Free** plan, and import the `eei6369` repository. (The repository needs at least one commit to import. If it is refused, do Part 7's push first; the first run fails, which is expected, then re-run it.)
 2. When asked for the **New Code** definition, choose **Previous version**.
 3. In the project: **Administration > Analysis Method**, turn **Automatic Analysis OFF**. The CI scan fails if it stays on.
-4. **My Account > Security > Generate Token**. Copy it.
+4. Click your avatar (top right) > **My account > Access tokens > Personal Tokens**. Enter a name such as `github-actions`, choose an expiry that lasts beyond your viva, and click **Generate Token**. Copy it now; it is shown only once.
 5. On GitHub: **Settings > Secrets and variables > Actions**
    - **Secrets** tab: `SONAR_TOKEN` = the token
    - **Variables** tab: `SONAR_ORGANIZATION` = organization key, `SONAR_PROJECT_KEY` = project key (both on the project's Information page)
 
 ## Part 3: Network (Task A)
 
-First protect your wallet: **Billing and Cost Management > Budgets > Create budget > Zero spend budget**, with your email. Turn on MFA for your account, and work as an IAM admin user, not root.
+First protect your wallet: **Billing and Cost Management > Budgets > Create budget > Zero spend budget**, with your email. Turn on two-step verification for the login you use. With AWS's newer project-based sign-up (you sign in with Google, GitHub, Apple or Amazon), you do not need to create an IAM admin user; with the classic account, work as an IAM admin user, not root.
 
 All of this is in the **VPC** console.
 
@@ -88,9 +88,9 @@ All of this is in the **VPC** console.
 
    | Name | AZ | CIDR |
    |---|---|---|
-   | `eei6369-public-a` | us-east-1a | `10.0.1.0/24` |
-   | `eei6369-db-a` | us-east-1a | `10.0.2.0/24` |
-   | `eei6369-db-b` | us-east-1b | `10.0.3.0/24` |
+   | `eei6369-public-a` | ap-southeast-2a | `10.0.1.0/24` |
+   | `eei6369-db-a` | ap-southeast-2a | `10.0.2.0/24` |
+   | `eei6369-db-b` | ap-southeast-2b | `10.0.3.0/24` |
 
    Select `eei6369-public-a` > **Actions > Edit subnet settings** > enable **Auto-assign public IPv4**.
 3. **Internet gateways > Create**: `eei6369-igw`, then **Actions > Attach to VPC**.
@@ -128,7 +128,7 @@ The API has no login on its CRUD endpoints, so with `0.0.0.0/0` anyone who finds
 In the **RDS** console:
 
 1. **Parameter groups > Create**: name `eei6369-pg16`, family `postgres16`, type DB parameter group. Edit it and set `rds.force_ssl` = `1`.
-2. **Subnet groups > Create**: `eei6369-db-subnets`, VPC `eei6369-vpc`, AZs us-east-1a and 1b, subnets `10.0.2.0/24` and `10.0.3.0/24`.
+2. **Subnet groups > Create**: `eei6369-db-subnets`, VPC `eei6369-vpc`, AZs ap-southeast-2a and 2b, subnets `10.0.2.0/24` and `10.0.3.0/24`.
 3. **Databases > Create database**, full (standard) configuration:
 
    | Setting | Value |
@@ -160,7 +160,7 @@ In the **RDS** console:
 5. **IAM > Roles > Create role > AWS service > EC2**: attach `AmazonEC2ContainerRegistryReadOnly`, name it `eei6369-ec2-role`.
 6. On GitHub, add **Variables**:
    - `AWS_ROLE_ARN` = ARN of `eei6369-github-ecr`
-   - `AWS_REGION` = `us-east-1`
+   - `AWS_REGION` = `ap-southeast-2`
    - `ECR_REPOSITORY` = `eei6369`
 
 This uses OIDC, so no AWS access key is ever stored in GitHub.
@@ -290,25 +290,25 @@ Test-NetConnection <RDS-ENDPOINT> -Port 5432
 
 ## Part 11: FinOps
 
-Approximate on-demand list prices in us-east-1, running 730 hours a month. **Confirm in the AWS Pricing Calculator** and quote its figures and date in the report.
+Approximate on-demand list prices in ap-southeast-2, running 730 hours a month. **Confirm in the AWS Pricing Calculator** and quote its figures and date in the report.
 
 | Item | Calculation | USD / month |
 |---|---|---|
-| EC2 t3.micro | 730 x 0.0104 | 7.59 |
-| EBS gp3 8 GiB | 8 x 0.08 | 0.64 |
+| EC2 t3.micro | 730 x 0.0132 | 9.64 |
+| EBS gp3 8 GiB | 8 x 0.096 | 0.77 |
 | Public IPv4 address | 730 x 0.005 | 3.65 |
-| RDS db.t4g.micro, Single-AZ | 730 x 0.016 | 11.68 |
-| RDS gp3 20 GiB | 20 x 0.115 | 2.30 |
+| RDS db.t4g.micro, Single-AZ | 730 x 0.025 | 18.25 |
+| RDS gp3 20 GiB | 20 x 0.138 | 2.76 |
 | ECR storage (about 1 GB) | 1 x 0.10 | 0.10 |
-| **Total** | | **about 25.96** |
+| **Total** | | **about 35.17** |
 
-Multi-AZ RDS would add about 14 USD (instance and storage are doubled). Free tier or account credits may cover much of this; check your billing page.
+Multi-AZ RDS would add about 21 USD (instance and storage are doubled). Free tier or account credits may cover much of this; check your billing page.
 
 **Clean-up, only after your viva and all screenshots** (it destroys the database):
-open **AWS CloudShell** (in us-east-1), **Actions > Upload file** `infra/teardown.sh`, then:
+open **AWS CloudShell** (in ap-southeast-2), **Actions > Upload file** `infra/teardown.sh`, then:
 
 ```bash
-bash teardown.sh us-east-1
+bash teardown.sh ap-southeast-2
 ```
 
 Screenshot the verification block at the end. Check **Billing** the next day. The GitHub OIDC provider is left in place (it is free, and other projects may use it).
@@ -327,7 +327,7 @@ Screenshot the verification block at the end. Check **Billing** the next day. Th
 | What does Multi-AZ give? | A synchronous standby in another AZ with automatic failover, usually one to two minutes, same endpoint. It is not for scaling reads. |
 | Multi-AZ vs read replica? | Multi-AZ is availability, synchronous. A replica is read scaling, asynchronous. |
 | Region vs AZ? | A region is a geographic area with several AZs; an AZ is one or more data centres with independent power and network. |
-| What fails if us-east-1a goes down? | Everything here: EC2 and the Single-AZ database are both in it. Fix: Multi-AZ RDS, instances in two AZs behind a load balancer with auto scaling. |
+| What fails if ap-southeast-2a goes down? | Everything here: EC2 and the Single-AZ database are both in it. Fix: Multi-AZ RDS, instances in two AZs behind a load balancer with auto scaling. |
 | `sslmode=require` vs `verify-full`? | `require` encrypts only. `verify-full` also checks the certificate and host name, stopping man-in-the-middle attacks. |
 | Why multi-stage? | The JDK, Maven and sources stay out of the final image: smaller, fewer CVEs. |
 | Why non-root? | If the app is compromised, the attacker has no root inside the container. |

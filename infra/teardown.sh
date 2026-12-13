@@ -2,7 +2,7 @@
 # FinOps clean-up: deletes every resource created by GUIDE.md. Run in AWS CloudShell.
 # Usage:  bash teardown.sh [region]
 set -uo pipefail
-export AWS_DEFAULT_REGION="${1:-us-east-1}"
+export AWS_DEFAULT_REGION="${1:-ap-southeast-2}"
 export AWS_PAGER=""
 
 echo "This permanently deletes the eei6369 EC2, RDS (and its data), ECR, VPC and IAM resources in $AWS_DEFAULT_REGION."
